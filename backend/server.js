@@ -5,6 +5,8 @@ const dealerRoutes = require("./routes/dealerRoutes");
 const routeRoutes = require("./routes/routeRoutes");
 const routeDealerRoutes = require("./routes/routeDealerRoutes");
 const employeeRouteAssignmentRoutes = require("./routes/employeeRouteAssignmentRoutes");
+const todayRouteRoutes = require("./routes/todayRouteRoutes");
+const visitRoutes = require("./routes/visitRoutes");
 
 const app = express();
 
@@ -29,6 +31,8 @@ app.use("/dealers", dealerRoutes);
 app.use("/routes", routeRoutes);
 app.use("/route-dealers", routeDealerRoutes);
 app.use("/employee-route-assignments", employeeRouteAssignmentRoutes);
+app.use("/employees", todayRouteRoutes);
+app.use("/visits", visitRoutes);
 
 app.listen(5000, () => {
     console.log("Server running on port 5000");
