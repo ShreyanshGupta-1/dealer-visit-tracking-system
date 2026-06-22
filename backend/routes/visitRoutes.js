@@ -144,7 +144,22 @@ router.post("/checkin", async (req, res) => {
                 message: "employee_id and dealer_id are required"
             });
         }
+        const alreadyVisitedToday = await pool.query(
+            `
+            SELECT *
+            FROM visit_logs
+            WHERE employee_id = $1
+            AND dealer_id = $2
+            AND visit_date = CURRENT_DATE
+            `,
+            [employee_id, dealer_id]
+        );
 
+        if (alreadyVisitedToday.rows.length > 0) {
+            return res.status(400).json({
+                message: "Dealer already visited today"
+            });
+        }
         // Prevent duplicate check-in
         const existingVisit = await pool.query(
             `
@@ -303,5 +318,38 @@ router.post("/checkout", async (req, res) => {
 
     }
 });
+router.get("/", async (req, res) => {
+    try {
 
+        const result = await pool.query(
+            `
+            SELECT
+                v.id,
+                e.name AS employee_name,
+                d.dealer_name,
+                v.visit_date,
+                v.start_time,
+                v.end_time,
+                v.duration_minutes,
+                v.collection_amount,
+                v.status
+            FROM visit_logs v
+            JOIN employees e
+                ON v.employee_id = e.id
+            JOIN dealers d
+                ON v.dealer_id = d.id
+            ORDER BY v.id DESC
+            `
+        );
+
+        res.json(result.rows);
+
+    } catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+
+    }
+});
 module.exports = router;
