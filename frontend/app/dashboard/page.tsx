@@ -1,176 +1,181 @@
 "use client";
+import AdminHeader from "@/components/AdminHeader";
+import Link from "next/link";
+import api from "@/lib/axios";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import { useEffect, useState } from "react";
-import axios from "axios";
 export default function Dashboard() {
-    const [report, setReport] = useState<any>(null);
-    const [dealers, setDealers] = useState<any[]>([]);
-    const fetchReport = async () => {
+  const [employees, setEmployees] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
+  const fetchDashboardStats = async () => {
     try {
-        const response = await axios.get(
-        "http://localhost:5000/reports/monthly"
-        );
-        console.log(response.data);
-        setReport(response.data[0]);
+      const response = await api.get("/dashboard/stats");
+      setStats(response.data);
     } catch (error) {
-        console.error(error);
+      console.error(error);
     }
-    };
-    const fetchDealers = async () => {
+  };
+  const fetchEmployees = async () => {
     try {
-        const response = await axios.get(
-        "http://localhost:5000/employees/1/today-route"
-        );
+      const response = await api.get("/dashboard/employees");
 
-        setDealers(response.data);
+      setEmployees(response.data);
     } catch (error) {
-        console.error(error);
+      console.error(error);
     }
-    };
-    useEffect(() => {
-    fetchReport();
-    fetchDealers();
-    }, []);
+  };
+  useEffect(() => {
+    fetchDashboardStats();
+    fetchEmployees();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gray-100">
+    <ProtectedRoute>
+      <div className="min-h-screen bg-gray-100">
+        {/* Header */}
+        <AdminHeader />
 
-      {/* Header */}
-      <header className="bg-blue-800 shadow">
-        <div className="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          {/* Welcome */}
+          <h2 className="text-4xl font-bold text-gray-900">Welcome, Amit 👋</h2>
 
-          <div>
-            <h1 className="text-3xl font-bold text-white">
-              S N G
-            </h1>
+          <p className="text-gray-600 mt-2">Administrator Dashboard</p>
 
-            <p className="text-blue-100 text-sm">
-              Dealer Visit Management System
-            </p>
-          </div>
+          <p className="text-gray-500">
+            Monitor employees, dealers, routes and overall business performance.
+          </p>
+          {/* KPI Cards */}
 
-          <div className="flex items-center gap-6 text-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Total Employees</p>
 
-            <button>Dashboard</button>
-            <button>Dealers</button>
-            <button>Visits</button>
-            <button>Reports</button>
-
-            <div className="flex items-center gap-3 ml-6">
-              <div className="w-10 h-10 rounded-full bg-white text-blue-800 flex items-center justify-center font-bold">
-                A
-              </div>
-
-              <div>
-                <p className="font-medium">Amit</p>
-                <p className="text-xs text-blue-200">
-                  Sales Executive
-                </p>
-              </div>
+              <h2 className="text-4xl font-bold text-blue-700 mt-3">
+                {stats?.totalEmployees || 0}
+              </h2>
             </div>
 
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Total Dealers</p>
+
+              <h2 className="text-4xl font-bold text-green-600 mt-3">
+                {stats?.totalDealers || 0}
+              </h2>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Total Routes</p>
+
+              <h2 className="text-4xl font-bold text-orange-500 mt-3">
+                {stats?.totalRoutes || 0}
+              </h2>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Total Collection</p>
+
+              <h2 className="text-4xl font-bold text-purple-700 mt-3">
+                ₹{stats?.totalCollection?.toLocaleString("en-IN") || 0}
+              </h2>
+            </div>
           </div>
-
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-6 py-8">
-
-        {/* Welcome */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900">
-            Welcome Amit
+          {/* Visit Statistics */}
+          <h2 className="text-2xl font-bold text-gray-900 mb-5">
+            Visit Statistics
           </h2>
 
-          <p className="text-gray-600">
-            Here is your performance summary for today.
-          </p>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Total Visits</p>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-
-          <div className="bg-white p-5 rounded-xl shadow-sm">
-            <p className="text-gray-500 text-sm">
-              Today's Route
-            </p>
-
-            <h3 className="text-3xl font-bold text-blue-800 mt-2">
-              {dealers[0]?.route_name || "N/A"}
-            </h3>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl shadow-sm">
-            <p className="text-gray-500 text-sm">
-              Dealers Assigned
-            </p>
-
-            <h3 className="text-3xl font-bold text-gray-900 mt-2">
-              {report?.assigned_dealers || 0}
-            </h3>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl shadow-sm">
-            <p className="text-gray-500 text-sm">
-              Dealers Visited
-            </p>
-
-            <h3 className="text-3xl font-bold text-green-600 mt-2">
-              {report?.visited_dealers || 0}
-            </h3>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl shadow-sm">
-            <p className="text-gray-500 text-sm">
-              Collection
-            </p>
-
-            <h3 className="text-3xl font-bold text-gray-900 mt-2">
-              ₹{report?.total_collection || 0}
-            </h3>
-          </div>
-
-        </div>
-
-        {/* Dealer Section */}
-        <div className="mb-4">
-          <h3 className="text-2xl font-bold text-gray-900">
-            Today's Dealers
-          </h3>
-        </div>
-        <div className="mt-5">
-        {dealers.map((dealer: any) => (
-            <div
-            key={dealer.dealer_id}
-            className="bg-white rounded-xl shadow-sm p-6 mb-5 border border-gray-200"
-            >
-            <div className="flex justify-between items-center">
-
-                <div>
-                <h4 className="text-xl font-semibold text-gray-900">
-                    {dealer.dealer_name}
-                </h4>
-
-                <p className="text-gray-600 mt-1">
-                    Route: {dealer.route_name}
-                </p>
-
-                <p className="text-gray-600">
-                    Visit Day: {dealer.visit_day}
-                </p>
-
-                <p className="mt-2 text-gray-700">
-                    Status: Pending
-                </p>
-                </div>
-
-                <button className="bg-blue-800 hover:bg-blue-900 text-white px-6 py-3 rounded-lg">
-                Check In
-                </button>
-
+              <h2 className="text-4xl font-bold text-blue-700 mt-3">
+                {stats?.completedVisits || 0}
+              </h2>
             </div>
+
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Unique Dealers Visited</p>
+
+              <h2 className="text-4xl font-bold text-green-600 mt-3">
+                {stats?.uniqueDealersVisited || 0}
+              </h2>
             </div>
-        ))}
-        </div>
-      </main>
-    </div>
+
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Pending Visits</p>
+
+              <h2 className="text-4xl font-bold text-orange-500 mt-3">
+                {stats?.pendingVisits || 0}
+              </h2>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6">
+              <p className="text-gray-500 text-sm">Missed Visits</p>
+
+              <h2 className="text-4xl font-bold text-red-600 mt-3">
+                {stats?.missedVisits || 0}
+              </h2>
+            </div>
+          </div>
+          {/* Employee Performance */}
+
+          <h2 className="text-2xl font-bold text-gray-900 mb-5">
+            Employee Performance
+          </h2>
+
+          <div className="bg-white rounded-xl shadow-md overflow-hidden mb-10">
+            <table className="w-full">
+              <thead className="bg-blue-800 text-white">
+                <tr>
+                  <th className="text-left px-6 py-4">Employee</th>
+
+                  <th className="text-center px-6 py-4">Assigned Dealers</th>
+
+                  <th className="text-center px-6 py-4">Completed Visits</th>
+
+                  <th className="text-center px-6 py-4">Collection</th>
+
+                  <th className="text-center px-6 py-4">Performance</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {employees.map((employee) => (
+                  <tr key={employee.id} className="border-b hover:bg-gray-50">
+                  <td className="px-6 py-4">
+
+                      <Link
+                          href={`/employees/${employee.id}`}
+                          className="font-semibold text-blue-700 hover:text-blue-900 hover:underline"
+                      >
+                          {employee.employee_name}
+                      </Link>
+
+                  </td>
+
+                    <td className="text-center font-bold text-blue-700 text-lg">{employee.assigned_dealers}</td>
+
+                    <td className="text-center font-bold text-blue-700 text-lg">{employee.completed_visits}</td>
+
+                    <td className="text-center font-semibold text-blue-600">
+                      ₹
+                      {Number(employee.total_collection).toLocaleString(
+                        "en-IN",
+                      )}
+                    </td>
+
+                    <td className="text-center">
+                      <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                        Excellent
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </ProtectedRoute>
   );
 }

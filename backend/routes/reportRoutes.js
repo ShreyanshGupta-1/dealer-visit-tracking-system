@@ -30,8 +30,19 @@ router.get("/monthly", async (req, res) => {
                 ) AS missed_dealers,
 
                 COALESCE(
-                    SUM(v.collection_amount),
-                    0
+
+                (
+                    SELECT SUM(collection_amount)
+
+                    FROM visit_logs vl
+
+                    WHERE
+                        vl.employee_id = e.id
+                        AND vl.status='COMPLETED'
+                ),
+
+                0
+
                 ) AS total_collection
 
             FROM employees e
@@ -47,6 +58,8 @@ router.get("/monthly", async (req, res) => {
 
             LEFT JOIN visit_logs v
                 ON e.id = v.employee_id
+
+            WHERE e.role = 'EMPLOYEE'
 
             GROUP BY e.id, e.name
 
@@ -64,5 +77,101 @@ router.get("/monthly", async (req, res) => {
 
     }
 });
+router.get("/dealers", async (req, res) => {
+    try {
 
+        const result = await pool.query(`
+            SELECT
+
+                d.id,
+
+                d.dealer_name,
+
+                COUNT(v.id) AS total_visits,
+
+                COALESCE(
+                    SUM(v.collection_amount),
+                    0
+                ) AS total_collection
+
+            FROM dealers d
+
+            LEFT JOIN visit_logs v
+                ON d.id = v.dealer_id
+                AND v.status = 'COMPLETED'
+
+            GROUP BY
+                d.id,
+                d.dealer_name
+
+            ORDER BY
+                total_collection DESC;
+        `);
+
+        res.json(result.rows);
+
+    }
+
+    catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+
+    }
+
+});
+router.get("/routes", async (req, res) => {
+
+    try {
+
+        const result = await pool.query(`
+            SELECT
+
+                r.id,
+
+                r.route_name,
+
+                r.city,
+
+                COUNT(DISTINCT rd.dealer_id) AS total_dealers,
+
+                COUNT(DISTINCT v.id) AS total_visits,
+
+                COALESCE(
+                    SUM(v.collection_amount),
+                    0
+                ) AS total_collection
+
+            FROM routes r
+
+            LEFT JOIN route_dealers rd
+                ON r.id = rd.route_id
+
+            LEFT JOIN visit_logs v
+                ON rd.dealer_id = v.dealer_id
+                AND v.status = 'COMPLETED'
+
+            GROUP BY
+                r.id,
+                r.route_name,
+                r.city
+
+            ORDER BY
+                total_collection DESC;
+        `);
+
+        res.json(result.rows);
+
+    }
+
+    catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+
+    }
+
+});
 module.exports = router;
